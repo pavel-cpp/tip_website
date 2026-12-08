@@ -77,61 +77,74 @@ function Gauge({ filled, total }: { filled: number; total: number }) {
           />
         )}
       </svg>
-      <strong>{formatNumber(share, { style: 'percent', maximumFractionDigits: 0 })}</strong>
+      <strong>{Math.round(share * 100)}%</strong>
       <span className="muted">{label}</span>
     </div>
   )
 }
 
+/** Up to this many days every column carries its value and date; beyond it they would run into each other. */
+const FEW_DAYS = 7
+const BAR_MAX_PX = 80
+
 function Days({ days }: { days: ProjectStats['days'] }) {
   const { t, formatNumber, formatDate } = useI18n()
   const [hovered, setHovered] = useState<number | null>(null)
   const max = Math.max(1, ...days.map((d) => d.filled))
-  const first = days[0]
-  const last = days[days.length - 1]
-  const shown = (hovered === null ? undefined : days[hovered]) ?? last
+  const few = days.length <= FEW_DAYS
+  const every = few ? 1 : Math.ceil(days.length / 6)
+  const shown = (hovered === null ? undefined : days[hovered]) ?? days[days.length - 1]
   const label = (day: string) => dayLabel(day, formatDate)
 
   return (
     <section>
       <div className="stats-head">
         <h3>{t('stats.days')}</h3>
-        {shown && (
+        {!few && shown && (
           <span className="stats-readout">
             {label(shown.day)}: <b>{formatNumber(shown.filled)}</b>
           </span>
         )}
       </div>
-      {first && last ? (
+      {days.length > 0 ? (
         <>
-          <div className="stats-bars" aria-hidden="true" onPointerLeave={() => setHovered(null)}>
+          <div
+            className="stats-bars"
+            data-few={few || undefined}
+            aria-hidden="true"
+            onPointerLeave={() => setHovered(null)}
+          >
             {days.map((d, i) => (
               <div
                 key={d.day}
                 className="stats-col"
-                data-active={d === shown || undefined}
+                data-active={few || d === shown || undefined}
                 onPointerEnter={() => setHovered(i)}
                 onPointerDown={() => setHovered(i)}
               >
-                <span style={{ height: `${(d.filled / max) * 100}%` }} />
+                <div className="stats-plot">
+                  {few && <b>{formatNumber(d.filled)}</b>}
+                  <span style={{ height: Math.round((d.filled / max) * BAR_MAX_PX) }} />
+                </div>
+                {/* Counted from the newest day, so the last column is always dated. */}
+                <small>{(days.length - 1 - i) % every === 0 ? label(d.day) : ''}</small>
               </div>
             ))}
           </div>
-          <div className="stats-axis muted" aria-hidden="true">
-            <span>{label(first.day)}</span>
-            {last !== first && <span>{label(last.day)}</span>}
+          {/* The wrapper is hidden, not the table: a table ignores the 1px box and its caption would show. */}
+          <div className="sr-only">
+            <table>
+              <caption>{t('stats.days')}</caption>
+              <tbody>
+                {days.map((d) => (
+                  <tr key={d.day}>
+                    <th scope="row">{label(d.day)}</th>
+                    <td>{formatNumber(d.filled)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <table className="sr-only">
-            <caption>{t('stats.days')}</caption>
-            <tbody>
-              {days.map((d) => (
-                <tr key={d.day}>
-                  <th scope="row">{label(d.day)}</th>
-                  <td>{formatNumber(d.filled)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </>
       ) : (
         <p className="muted">{t('stats.days.empty')}</p>

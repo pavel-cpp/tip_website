@@ -6,8 +6,17 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+.stats section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+/* Same voice as the table header of the workspace. */
 .stats h3 {
-  font-size: var(--fs-md);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 .stats-gauge {
   display: flex;
@@ -33,6 +42,9 @@
   font-size: 32px;
   line-height: 40px;
 }
+.stats-gauge .muted {
+  font-size: var(--fs-sm);
+}
 .stats-head {
   display: flex;
   justify-content: space-between;
@@ -40,25 +52,41 @@
   gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
+.stats-readout {
+  font-size: var(--fs-sm);
+}
 .stats-readout,
+.stats-bars,
 .stats-users b {
   font-variant-numeric: tabular-nums;
 }
+/* Every day owns an equal column: bar, value and date stay together however many days there are. */
 .stats-bars {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  height: 96px;
-  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 .stats-col {
-  flex: 1;
-  max-width: 24px;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
 }
-.stats-col span {
-  width: 100%;
+.stats-plot {
+  align-self: stretch;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.stats-plot b {
+  font-size: var(--fs-xs);
+  line-height: 20px;
+}
+.stats-plot span {
+  width: calc(100% - 2px);
+  max-width: 28px;
   background: var(--accent);
   border-radius: 4px 4px 0 0;
   opacity: 0.65;
@@ -66,10 +94,16 @@
 .stats-col[data-active] span {
   opacity: 1;
 }
-.stats-axis {
-  display: flex;
-  justify-content: space-between;
+.stats-col small {
+  height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
   font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+/* With many days a date is wider than its column; the newest one stays inside the right edge. */
+.stats-bars:not([data-few]) .stats-col:last-child small {
+  align-self: flex-end;
 }
 .stats-note {
   margin-top: var(--space-2);
@@ -97,7 +131,7 @@
 }
 .stats-meter {
   grid-column: 2 / -1;
-  height: 6px;
+  height: 4px;
 }
 .stats-meter-fill {
   display: block;
