@@ -49,6 +49,12 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+/* A first-line placeholder, so a hint that does not fit wraps below the clipped height instead of being cut. */
+.ws-hint::before {
+  content: "";
+  width: 1px;
+  height: 100%;
+}
 .ws-hint-in {
   flex: none;
   white-space: nowrap;

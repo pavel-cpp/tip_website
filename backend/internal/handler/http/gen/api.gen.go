@@ -221,67 +221,70 @@ func (e Locale) Valid() bool {
 
 // Defines values for PermissionCode.
 const (
-	AuditView           PermissionCode = "audit.view"
-	ParticipantClear    PermissionCode = "participant.clear"
-	ParticipantDelete   PermissionCode = "participant.delete"
-	ParticipantEdit     PermissionCode = "participant.edit"
-	ParticipantExport   PermissionCode = "participant.export"
-	ParticipantFollow   PermissionCode = "participant.follow"
-	ParticipantImport   PermissionCode = "participant.import"
-	ParticipantPrint    PermissionCode = "participant.print"
-	ParticipantView     PermissionCode = "participant.view"
-	ProjectCreate       PermissionCode = "project.create"
-	ProjectDelete       PermissionCode = "project.delete"
-	ProjectFinish       PermissionCode = "project.finish"
-	ProjectUpdate       PermissionCode = "project.update"
-	ProjectView         PermissionCode = "project.view"
-	ProjectViewFinished PermissionCode = "project.view_finished"
-	RoleManage          PermissionCode = "role.manage"
-	SystemView          PermissionCode = "system.view"
-	UserManage          PermissionCode = "user.manage"
-	UserView            PermissionCode = "user.view"
+	PermissionCodeAuditView           PermissionCode = "audit.view"
+	PermissionCodeParticipantClear    PermissionCode = "participant.clear"
+	PermissionCodeParticipantDelete   PermissionCode = "participant.delete"
+	PermissionCodeParticipantEdit     PermissionCode = "participant.edit"
+	PermissionCodeParticipantExport   PermissionCode = "participant.export"
+	PermissionCodeParticipantFollow   PermissionCode = "participant.follow"
+	PermissionCodeParticipantImport   PermissionCode = "participant.import"
+	PermissionCodeParticipantPrint    PermissionCode = "participant.print"
+	PermissionCodeParticipantView     PermissionCode = "participant.view"
+	PermissionCodeProjectCreate       PermissionCode = "project.create"
+	PermissionCodeProjectDelete       PermissionCode = "project.delete"
+	PermissionCodeProjectFinish       PermissionCode = "project.finish"
+	PermissionCodeProjectStats        PermissionCode = "project.stats"
+	PermissionCodeProjectUpdate       PermissionCode = "project.update"
+	PermissionCodeProjectView         PermissionCode = "project.view"
+	PermissionCodeProjectViewFinished PermissionCode = "project.view_finished"
+	PermissionCodeRoleManage          PermissionCode = "role.manage"
+	PermissionCodeSystemView          PermissionCode = "system.view"
+	PermissionCodeUserManage          PermissionCode = "user.manage"
+	PermissionCodeUserView            PermissionCode = "user.view"
 )
 
 // Valid indicates whether the value is a known member of the PermissionCode enum.
 func (e PermissionCode) Valid() bool {
 	switch e {
-	case AuditView:
+	case PermissionCodeAuditView:
 		return true
-	case ParticipantClear:
+	case PermissionCodeParticipantClear:
 		return true
-	case ParticipantDelete:
+	case PermissionCodeParticipantDelete:
 		return true
-	case ParticipantEdit:
+	case PermissionCodeParticipantEdit:
 		return true
-	case ParticipantExport:
+	case PermissionCodeParticipantExport:
 		return true
-	case ParticipantFollow:
+	case PermissionCodeParticipantFollow:
 		return true
-	case ParticipantImport:
+	case PermissionCodeParticipantImport:
 		return true
-	case ParticipantPrint:
+	case PermissionCodeParticipantPrint:
 		return true
-	case ParticipantView:
+	case PermissionCodeParticipantView:
 		return true
-	case ProjectCreate:
+	case PermissionCodeProjectCreate:
 		return true
-	case ProjectDelete:
+	case PermissionCodeProjectDelete:
 		return true
-	case ProjectFinish:
+	case PermissionCodeProjectFinish:
 		return true
-	case ProjectUpdate:
+	case PermissionCodeProjectStats:
 		return true
-	case ProjectView:
+	case PermissionCodeProjectUpdate:
 		return true
-	case ProjectViewFinished:
+	case PermissionCodeProjectView:
 		return true
-	case RoleManage:
+	case PermissionCodeProjectViewFinished:
 		return true
-	case SystemView:
+	case PermissionCodeRoleManage:
 		return true
-	case UserManage:
+	case PermissionCodeSystemView:
 		return true
-	case UserView:
+	case PermissionCodeUserManage:
+		return true
+	case PermissionCodeUserView:
 		return true
 	default:
 		return false
@@ -513,6 +516,12 @@ type CreateUserResponse struct {
 	// TempPassword Generated password, shown exactly once.
 	TempPassword string `json:"tempPassword"`
 	User         User   `json:"user"`
+}
+
+// DayStat defines model for DayStat.
+type DayStat struct {
+	Day    openapi_types.Date `json:"day"`
+	Filled int                `json:"filled"`
 }
 
 // Error defines model for Error.
@@ -809,6 +818,14 @@ type ProjectResponse struct {
 	Project Project `json:"project"`
 }
 
+// ProjectStats defines model for ProjectStats.
+type ProjectStats struct {
+	Days   []DayStat  `json:"days"`
+	Filled int        `json:"filled"`
+	Total  int        `json:"total"`
+	Users  []UserStat `json:"users"`
+}
+
 // ProjectStatus defines model for ProjectStatus.
 type ProjectStatus string
 
@@ -1006,6 +1023,14 @@ type UserRef struct {
 // UserResponse defines model for UserResponse.
 type UserResponse struct {
 	User User `json:"user"`
+}
+
+// UserStat defines model for UserStat.
+type UserStat struct {
+	Filled int `json:"filled"`
+
+	// User Null when the author is unknown.
+	User *UserRef `json:"user"`
 }
 
 // FontId defines model for FontId.
@@ -1527,6 +1552,9 @@ type ServerInterface interface {
 	// ReopenProject Return a finished project to active
 	// (POST /projects/{id}/reopen)
 	ReopenProject(w http.ResponseWriter, r *http.Request, id ProjectId)
+	// GetProjectStats Project statistics
+	// (GET /projects/{id}/stats)
+	GetProjectStats(w http.ResponseWriter, r *http.Request, id ProjectId)
 	// GetReadyz Readiness probe
 	// (GET /readyz)
 	GetReadyz(w http.ResponseWriter, r *http.Request)
@@ -1812,6 +1840,12 @@ func (_ Unimplemented) LogPrinted(w http.ResponseWriter, r *http.Request, id Pro
 // ReopenProject Return a finished project to active
 // (POST /projects/{id}/reopen)
 func (_ Unimplemented) ReopenProject(w http.ResponseWriter, r *http.Request, id ProjectId) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// GetProjectStats Project statistics
+// (GET /projects/{id}/stats)
+func (_ Unimplemented) GetProjectStats(w http.ResponseWriter, r *http.Request, id ProjectId) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2985,6 +3019,32 @@ func (siw *ServerInterfaceWrapper) ReopenProject(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetProjectStats operation middleware
+func (siw *ServerInterfaceWrapper) GetProjectStats(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id ProjectId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", chi.URLParam(r, "id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetProjectStats(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetReadyz operation middleware
 func (siw *ServerInterfaceWrapper) GetReadyz(w http.ResponseWriter, r *http.Request) {
 
@@ -3251,6 +3311,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Patch(options.BaseURL+"/projects/{id}", wrapper.UpdateProject)
+	})
+	r.Group(func(r chi.Router) {
+		r.Get(options.BaseURL+"/projects/{id}/stats", wrapper.GetProjectStats)
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/projects/{id}/finish", wrapper.FinishProject)

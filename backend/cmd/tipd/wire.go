@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog"
 
 	"github.com/pavel-cpp/tip_website/backend/api"
+	"github.com/pavel-cpp/tip_website/backend/internal/domain"
 	httpapi "github.com/pavel-cpp/tip_website/backend/internal/handler/http"
 	"github.com/pavel-cpp/tip_website/backend/internal/handler/ws"
 	"github.com/pavel-cpp/tip_website/backend/internal/platform/clock"
@@ -64,8 +65,9 @@ type app struct {
 	hasher   *security.Hasher
 	ids      ids.UUIDv7
 
-	accounts  accountAudit
-	rolesSync func(context.Context) error
+	accounts    accountAudit
+	recordStats func(context.Context) error
+	rolesSync   func(context.Context) error
 
 	replayWindow time.Duration
 
@@ -193,6 +195,8 @@ func (a *app) wire(ctx context.Context) error {
 	fontsSvc := service.NewFontService(service.FontsDeps{
 		Repo: fontRepo, Blobs: blobs, Audit: projectAudit{auditSvc}, Tx: tx, Clock: clk, IDs: a.ids,
 	})
+	statsSvc := service.NewStatsService(postgres.NewStatsRepo(a.conn), projectRepo, clk)
+	a.recordStats = statsSvc.Record
 	participantsSvc := service.NewParticipants(service.ParticipantsDeps{
 		Repo: participantRepo, Projects: projectRepo, Locks: a.hub, Notify: a.hub, Audit: auditSvc,
 		Tx: tx, Clock: clk, Sheets: sheets.Codec{},
@@ -237,6 +241,7 @@ func (a *app) wire(ctx context.Context) error {
 			Auth:            meteredAuth{Auth: authSvc, m: m}, Users: meteredUsers{Users: a.users, m: m}, Roles: rolesSvc,
 			Projects:     meteredProjects{ProjectService: projectsSvc, m: m},
 			Fonts:        fontsSvc,
+			Stats:        statsSvc,
 			Participants: meteredParticipants{Participants: participantsSvc, m: m}, Audit: auditSvc, System: systemSvc,
 			MaxImageBytes: int64(cfg.MaxImageMB) << 20,
 		},
@@ -314,7 +319,11 @@ func (a *app) prepareData(ctx context.Context) error {
 // Start launches the background work (maintenance jobs, Redis ping) until Stop or ctx ends.
 func (a *app) Start(ctx context.Context) {
 	ctx, a.bgCancel = context.WithCancel(ctx)
-	a.bgWG.Add(2)
+	a.bgWG.Add(3)
+	go func() {
+		defer a.bgWG.Done()
+		a.recordStatsDaily(ctx)
+	}()
 	go func() {
 		defer a.bgWG.Done()
 		a.sched.Run(ctx)
@@ -346,5 +355,22 @@ func (a *app) Close() {
 	}
 	if a.conn != nil {
 		_ = a.conn.Close()
+	}
+}
+
+// recordStatsDaily writes the daily statistics at 22:00 Moscow time, and on start whatever was missed while
+// the process was down. A failure is retried in a few minutes.
+func (a *app) recordStatsDaily(ctx context.Context) {
+	for {
+		wait := time.Until(domain.NextStatsCut(time.Now()))
+		if err := a.recordStats(ctx); err != nil && ctx.Err() == nil {
+			a.logger.Error().Err(err).Msg("daily statistics failed")
+			wait = min(wait, 5*time.Minute)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(wait):
+		}
 	}
 }

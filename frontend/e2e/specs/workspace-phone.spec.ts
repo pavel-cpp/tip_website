@@ -449,7 +449,7 @@ test.describe('phone', () => {
     const page = await signedIn(adminCreds())
     const ws = new WorkspacePage(page)
     await ws.open(project.id)
-    await expect(page.getByText(/Строк: 5\s?000 из 5\s?000/)).toBeVisible({
+    await expect(page.getByText(/Заполнено: [\d\s]+ из 5\s?000/)).toBeVisible({
       timeout: 30_000,
     })
     const mounted = await ws.rows.count()

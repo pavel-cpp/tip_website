@@ -24,8 +24,8 @@ func TestCatalogIntegrity(t *testing.T) {
 			t.Errorf("%s: group and description are required", info.Code)
 		}
 	}
-	if len(seen) != 19 {
-		t.Errorf("catalog size = %d, want 19", len(seen))
+	if len(seen) != 20 {
+		t.Errorf("catalog size = %d, want 20", len(seen))
 	}
 	// Every dependency must itself be a catalog member.
 	for p, deps := range requires {
@@ -50,7 +50,7 @@ func TestCatalogReturnsCopy(t *testing.T) {
 
 func TestDefaultWorkerPermissionsAreClosed(t *testing.T) {
 	def := DefaultWorkerPermissions()
-	want := []Permission{PermProjectView, PermProjectViewFinished, PermParticipantView,
+	want := []Permission{PermProjectView, PermProjectViewFinished, PermProjectStats, PermParticipantView,
 		PermParticipantEdit, PermParticipantPrint, PermParticipantExport}
 	if !reflect.DeepEqual(def, want) {
 		t.Fatalf("defaults = %v", def)

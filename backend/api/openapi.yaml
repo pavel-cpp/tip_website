@@ -1026,6 +1026,34 @@ paths:
           $ref: "#/components/responses/AuthUnavailable"
         "500":
           $ref: "#/components/responses/InternalError"
+  /projects/{id}/stats:
+    get:
+      tags: [Projects]
+      operationId: getProjectStats
+      summary: Project statistics
+      description: >-
+        How many tickets are filled (have a name or a phone), who filled them, and the results of the last 30 days.
+        A day is recorded once, at 22:00 Moscow time.
+      x-required-permissions: [project.stats]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: The statistics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectStats"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/AuthUnavailable"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /projects/{id}/finish:
     post:
       tags: [Projects]
@@ -2081,6 +2109,7 @@ components:
         - project.update
         - project.finish
         - project.delete
+        - project.stats
         - participant.view
         - participant.edit
         - participant.print
@@ -2696,6 +2725,46 @@ components:
           items:
             $ref: "#/components/schemas/UserRef"
         participantCount:
+          type: integer
+          minimum: 0
+    ProjectStats:
+      type: object
+      required: [total, filled, days, users]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        filled:
+          type: integer
+          minimum: 0
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayStat"
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserStat"
+    DayStat:
+      type: object
+      required: [day, filled]
+      properties:
+        day:
+          type: string
+          format: date
+        filled:
+          type: integer
+          minimum: 0
+    UserStat:
+      type: object
+      required: [user, filled]
+      properties:
+        user:
+          description: Null when the author is unknown.
+          oneOf:
+            - $ref: "#/components/schemas/UserRef"
+            - type: "null"
+        filled:
           type: integer
           minimum: 0
     ReorderProjectsRequest:

@@ -10,7 +10,7 @@ import (
 
 // permissionCatalog mirrors docs/02-architecture.md, section 5.1.
 var permissionCatalog = []string{
-	"project.view", "project.view_finished", "project.create", "project.update", "project.finish", "project.delete",
+	"project.view", "project.view_finished", "project.create", "project.update", "project.finish", "project.delete", "project.stats",
 	"participant.view", "participant.edit", "participant.print", "participant.export", "participant.import",
 	"participant.delete", "participant.clear", "participant.follow",
 	"user.view", "user.manage", "role.manage", "audit.view", "system.view",

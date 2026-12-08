@@ -77,8 +77,9 @@ export interface paths {
         put?: never;
         /**
          * Rotate the token pair
-         * @description Exchanges the refresh cookie for a new pair. The old refresh token is burnt in Redis; presenting it again
-         *     within 10 seconds is idempotent, later it is treated as reuse (`401 REFRESH_INVALID`, chain closed).
+         * @description Exchanges the refresh cookie for a new pair. The family's state in Redis moves to the new token; presenting the
+         *     previous one again within 10 seconds is idempotent, anything older is treated as reuse (`401 REFRESH_INVALID`,
+         *     chain closed). At most 30 refreshes per minute per family and 600 per client address (`429 RATE_LIMITED`).
          *     Roles and permissions in the new access token are read from the database.
          */
         post: operations["refreshToken"];
@@ -457,6 +458,26 @@ export interface paths {
          * @description Optimistic concurrency: `version` must equal the current project version, otherwise `409 VERSION_CONFLICT`.
          */
         patch: operations["updateProject"];
+        trace?: never;
+    };
+    "/projects/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project statistics
+         * @description How many tickets are filled (have a name or a phone), who filled them, and the results of the last 30 days. A day is recorded once, at 22:00 Moscow time.
+         */
+        get: operations["getProjectStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/projects/{id}/finish": {
@@ -863,7 +884,7 @@ export interface components {
          * @description Permission from the catalog (`docs/02-architecture.md`, section 5.1).
          * @enum {string}
          */
-        PermissionCode: "project.view" | "project.view_finished" | "project.create" | "project.update" | "project.finish" | "project.delete" | "participant.view" | "participant.edit" | "participant.print" | "participant.export" | "participant.import" | "participant.delete" | "participant.clear" | "participant.follow" | "user.view" | "user.manage" | "role.manage" | "audit.view" | "system.view";
+        PermissionCode: "project.view" | "project.view_finished" | "project.create" | "project.update" | "project.finish" | "project.delete" | "project.stats" | "participant.view" | "participant.edit" | "participant.print" | "participant.export" | "participant.import" | "participant.delete" | "participant.clear" | "participant.follow" | "user.view" | "user.manage" | "role.manage" | "audit.view" | "system.view";
         RoleRef: {
             /** Format: uuid */
             id: string;
@@ -1205,6 +1226,22 @@ export interface components {
             /** @description Users connected to the project's realtime room right now (one entry per user). */
             online: components["schemas"]["UserRef"][];
             participantCount: number;
+        };
+        ProjectStats: {
+            total: number;
+            filled: number;
+            days: components["schemas"]["DayStat"][];
+            users: components["schemas"]["UserStat"][];
+        };
+        DayStat: {
+            /** Format: date */
+            day: string;
+            filled: number;
+        };
+        UserStat: {
+            /** @description Null when the author is unknown. */
+            user: components["schemas"]["UserRef"] | null;
+            filled: number;
         };
         ReorderProjectsRequest: {
             ids: string[];
@@ -2590,6 +2627,34 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["ProjectWriteConflict"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["AuthUnavailable"];
+        };
+    };
+    getProjectStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project id. */
+                id: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The statistics. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStats"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["AuthUnavailable"];
         };

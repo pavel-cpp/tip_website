@@ -18,6 +18,7 @@ const (
 	PermProjectUpdate       Permission = "project.update"
 	PermProjectFinish       Permission = "project.finish"
 	PermProjectDelete       Permission = "project.delete"
+	PermProjectStats        Permission = "project.stats"
 	PermParticipantView     Permission = "participant.view"
 	PermParticipantEdit     Permission = "participant.edit"
 	PermParticipantPrint    Permission = "participant.print"
@@ -55,6 +56,7 @@ var catalog = []PermissionInfo{
 	{PermProjectUpdate, GroupProjects, "Edit title, image, placeholders and ticket settings"},
 	{PermProjectFinish, GroupProjects, "Finish projects and return them to active"},
 	{PermProjectDelete, GroupProjects, "Delete projects permanently"},
+	{PermProjectStats, GroupProjects, "View project statistics"},
 	{PermParticipantView, GroupParticipants, "View the participants table"},
 	{PermParticipantEdit, GroupParticipants, "Edit cells and add rows"},
 	{PermParticipantPrint, GroupParticipants, "Print, save and copy ticket images (printing is audited)"},
@@ -79,6 +81,7 @@ var requires = map[Permission][]Permission{
 	PermProjectUpdate:       {PermProjectView},
 	PermProjectFinish:       {PermProjectView},
 	PermProjectDelete:       {PermProjectView},
+	PermProjectStats:        {PermProjectView},
 	PermParticipantView:     {PermProjectView},
 	PermParticipantEdit:     {PermParticipantView},
 	PermParticipantPrint:    {PermParticipantView},
@@ -109,6 +112,7 @@ func DefaultWorkerPermissions() []Permission {
 	return []Permission{
 		PermProjectView,
 		PermProjectViewFinished,
+		PermProjectStats,
 		PermParticipantView,
 		PermParticipantEdit,
 		PermParticipantPrint,

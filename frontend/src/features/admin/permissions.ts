@@ -11,6 +11,7 @@ export const REQUIRES: Readonly<Partial<Record<PermissionCode, readonly Permissi
   'project.update': ['project.view'],
   'project.finish': ['project.view'],
   'project.delete': ['project.view'],
+  'project.stats': ['project.view'],
   'participant.view': ['project.view'],
   'participant.edit': ['participant.view'],
   'participant.print': ['participant.view'],

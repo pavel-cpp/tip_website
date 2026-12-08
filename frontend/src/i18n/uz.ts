@@ -1,6 +1,7 @@
 import { settingsUz } from '../features/projects/messages.settings.uz'
 import { projectsUz } from '../features/projects/messages.uz'
 import { realtimeUz } from '../features/realtime/messages.uz'
+import { statsUz } from '../features/stats/messages.uz'
 import { workspaceUz } from '../features/workspace/messages.uz'
 import type { MessageKey } from './ru'
 import type { Message } from './types'
@@ -153,5 +154,6 @@ export const uz: Record<MessageKey, Message> = {
   ...projectsUz,
   ...settingsUz,
   ...workspaceUz,
+  ...statsUz,
   ...realtimeUz,
 }

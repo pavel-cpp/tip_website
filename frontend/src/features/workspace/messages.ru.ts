@@ -17,6 +17,7 @@ export const workspaceRu = {
   'workspace.export': 'Экспорт',
   'workspace.export.xlsx': 'Таблица Excel (XLSX)',
   'workspace.export.csv': 'Файл CSV',
+  'workspace.stats': 'Статистика проекта',
   'workspace.settings': 'Настройки проекта',
 
   'workspace.settings.short': 'Настройки',
@@ -108,7 +109,8 @@ export const workspaceRu = {
     many: 'Очистить {count} строк',
     other: 'Очистить {count} строки',
   },
-  'workspace.rowCount': 'Строк: {count} из {total}',
+  'workspace.filledCount': 'Заполнено: {filled} из {total}',
+  'workspace.foundCount': 'Найдено: {count}',
   'workspace.selectedCount': {
     one: 'выбрана {count}',
     few: 'выбрано {count}',

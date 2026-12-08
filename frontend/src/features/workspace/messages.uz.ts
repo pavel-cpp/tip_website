@@ -18,6 +18,7 @@ export const workspaceUz: Record<keyof typeof workspaceRu, Message> = {
   'workspace.export': 'Eksport',
   'workspace.export.xlsx': 'Excel jadvali (XLSX)',
   'workspace.export.csv': 'CSV fayli',
+  'workspace.stats': 'Loyiha statistikasi',
   'workspace.settings': 'Loyiha sozlamalari',
 
   'workspace.settings.short': 'Sozlamalar',
@@ -96,7 +97,8 @@ export const workspaceUz: Record<keyof typeof workspaceRu, Message> = {
     one: '{count} ta qatorni tozalash',
     other: '{count} ta qatorni tozalash',
   },
-  'workspace.rowCount': 'Qatorlar: {count} / {total}',
+  'workspace.filledCount': 'Toʻldirilgan: {filled} / {total}',
+  'workspace.foundCount': 'Topildi: {count}',
   'workspace.selectedCount': {
     one: '{count} ta tanlandi',
     other: '{count} ta tanlandi',

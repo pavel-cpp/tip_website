@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, type ReactElement, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { isApiError } from '../api/errors'
 import { useAuth } from '../auth/AuthProvider'
@@ -60,6 +60,8 @@ import '../features/workspace/workspace.css'
 import '../features/workspace/workspace-mobile.css'
 
 type PanelId = 'picture' | 'db'
+const StatsDialog = lazy(() => import('../features/stats/StatsDialog'))
+
 const FRESH_MS = 1400
 const NO_IDS: ReadonlySet<string> = new Set()
 
@@ -153,6 +155,9 @@ function WorkspaceView({ project }: { project: Project }) {
   const canImportPerm = useCan('participant.import')
   const canSettings = useCan('project.update')
   const canFollow = useCan('participant.follow')
+  const canStats = useCan('project.stats')
+  // null until first opened, so the dialog's code is loaded on demand and it can still animate out.
+  const [statsOpen, setStatsOpen] = useState<boolean | null>(null)
   const canEdit = canEditPerm && !finished
   const canImport = canImportPerm && !finished
 
@@ -576,6 +581,14 @@ function WorkspaceView({ project }: { project: Project }) {
       { id: 'csv', label: t('workspace.exportAs.csv'), onSelect: () => void exportFile('csv') },
     )
   }
+  if (canStats) {
+    phoneItems.push({
+      id: 'stats',
+      label: t('workspace.stats'),
+      separatorBefore: phoneItems.length > 0,
+      onSelect: () => setStatsOpen(true),
+    })
+  }
   if (canSettings) {
     phoneItems.push({
       id: 'settings',
@@ -797,17 +810,23 @@ function WorkspaceView({ project }: { project: Project }) {
               />
             </>
           )}
+          {(canStats || canSettings) && <span className="ws-sep" aria-hidden="true" />}
+          {canStats && (
+            <ToolButton
+              icon="stats"
+              variant="ghost"
+              label={t('workspace.stats')}
+              onClick={() => setStatsOpen(true)}
+            />
+          )}
           {canSettings && (
-            <>
-              <span className="ws-sep" aria-hidden="true" />
-              <ToolButton
-                icon="gear"
-                variant="ghost"
-                label={t('workspace.settings')}
-                text={t('workspace.settings.short')}
-                onClick={openSettings}
-              />
-            </>
+            <ToolButton
+              icon="gear"
+              variant="ghost"
+              label={t('workspace.settings')}
+              text={t('workspace.settings.short')}
+              onClick={openSettings}
+            />
           )}
           {canPrint && (
             <span className="ws-hint">
@@ -819,6 +838,11 @@ function WorkspaceView({ project }: { project: Project }) {
         </div>
       )}
 
+      {statsOpen !== null && (
+        <Suspense fallback={null}>
+          <StatsDialog projectId={project.id} open={statsOpen} onClose={() => setStatsOpen(false)} />
+        </Suspense>
+      )}
       {actions.sheets && <PrintSheets urls={actions.sheets} onClosed={actions.printClosed} />}
       {actions.progress && (
         <div className="ws-progress" role="status">

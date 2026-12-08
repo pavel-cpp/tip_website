@@ -285,3 +285,8 @@ export function planPaste(
   }
   return plan
 }
+
+/** A ticket is filled once it has a name or a phone (the server's statistics use the same rule). */
+export function countFilled(rows: readonly { name: string; phone: string }[]): number {
+  return rows.reduce((n, r) => (r.name || r.phone ? n + 1 : n), 0)
+}

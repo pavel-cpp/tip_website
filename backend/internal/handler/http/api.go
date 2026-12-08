@@ -18,6 +18,7 @@ type APIDeps struct {
 	Projects        ProjectsService
 	Participants    ParticipantsService
 	Fonts           FontsService
+	Stats           StatsService
 	Audit           *service.Audit
 	System          *service.SystemService
 	// MaxImageBytes bounds an uploaded project image (MAX_IMAGE_MB).
@@ -44,6 +45,7 @@ type apiHandlers struct {
 	*ProjectsHandler
 	*ParticipantsHandler
 	*FontsHandler
+	*StatsHandler
 	*AuditHandler
 	*SystemHandler
 	*ClientErrorsHandler
@@ -63,6 +65,7 @@ func newAPIHandlers(d APIDeps, probes probeAPI) gen.ServerInterface {
 		ProjectsHandler:     NewProjectsHandler(d.Projects, d.MaxImageBytes),
 		ParticipantsHandler: NewParticipantsHandler(d.Participants),
 		FontsHandler:        NewFontsHandler(d.Fonts),
+		StatsHandler:        NewStatsHandler(d.Stats),
 		AuditHandler:        NewAuditHandler(d.Audit),
 		SystemHandler:       NewSystemHandler(d.System),
 		ClientErrorsHandler: NewClientErrorsHandler(now),

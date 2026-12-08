@@ -1,6 +1,7 @@
 import { projectsRu } from '../features/projects/messages.ru'
 import { settingsRu } from '../features/projects/messages.settings.ru'
 import { realtimeRu } from '../features/realtime/messages.ru'
+import { statsRu } from '../features/stats/messages.ru'
 import { workspaceRu } from '../features/workspace/messages.ru'
 import { ruAccess } from './ru.access'
 import type { Message } from './types'
@@ -167,6 +168,7 @@ export const ru = {
   ...projectsRu,
   ...settingsRu,
   ...workspaceRu,
+  ...statsRu,
   ...realtimeRu,
 } as const satisfies Record<string, Message>
 

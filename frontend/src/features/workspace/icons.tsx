@@ -9,6 +9,8 @@ const paths = {
       <path d="M7 14h10v7H7z" />
     </>
   ),
+  // Statistics: bars on a baseline.
+  stats: <path d="M4 20h16M7 17v-5M12 17V5M17 17v-9" />,
   copy: (
     <>
       <rect x="9" y="9" width="11" height="11" rx="2" />

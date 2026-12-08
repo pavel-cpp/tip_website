@@ -44,6 +44,7 @@ import {
   type Cell,
   COLUMNS,
   columnValue,
+  countFilled,
   filterRows,
   isEditableCol,
   isMultiCell,
@@ -148,7 +149,7 @@ export function ParticipantsTable(props: ParticipantsTableProps) {
     sheetPreview,
     spotlight = null,
   } = props
-  const { t } = useI18n()
+  const { t, formatNumber } = useI18n()
   const showSkeleton = useSkeleton(loading)
 
   const visible = useMemo(() => filterRows(rows, query), [rows, query])
@@ -229,6 +230,14 @@ export function ParticipantsTable(props: ParticipantsTableProps) {
     if (index >= 0) rowVirtualizer.scrollToIndex(index, { align: 'start' })
     // Only a new reveal request should scroll, not every row change.
   }, [revealId])
+
+  // Filled tickets of all; while a search narrows the table, also how many rows it found.
+  const filled = useMemo(() => countFilled(rows), [rows])
+  const countText =
+    t('workspace.filledCount', { filled: formatNumber(filled), total: formatNumber(rows.length) }) +
+    (visible.length === rows.length
+      ? ''
+      : ` · ${t('workspace.foundCount', { count: formatNumber(visible.length) })}`)
 
   const focusGrid = useCallback(() => grid.current?.focus({ preventScroll: true }), [])
 
@@ -921,7 +930,7 @@ export function ParticipantsTable(props: ParticipantsTableProps) {
               </>
             ) : (
               <span className="pc-head-count" aria-live="polite">
-                {t('workspace.rowCount', { count: visible.length, total: rows.length })}
+                {countText}
               </span>
             )}
           </div>
@@ -1098,7 +1107,7 @@ export function ParticipantsTable(props: ParticipantsTableProps) {
 
       {!cards && (
         <div className="pt-foot" aria-live="polite">
-          {t('workspace.rowCount', { count: visible.length, total: rows.length })}
+          {countText}
           {selectedVisible.length > 0 &&
             ` · ${t('workspace.selectedCount', { count: selectedVisible.length })}`}
         </div>

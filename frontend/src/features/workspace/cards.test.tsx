@@ -196,7 +196,7 @@ describe('phone cards', () => {
 
   it('shows the row count in the list header, not in a footer', () => {
     render(<Harness />)
-    expect(screen.getByText('Строк: 3 из 3')).toBeInTheDocument()
+    expect(screen.getByText('Заполнено: 3 из 3')).toBeInTheDocument()
     expect(document.querySelector('.pt-foot')).toBeNull()
   })
 

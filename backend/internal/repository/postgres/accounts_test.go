@@ -198,7 +198,7 @@ func TestUserLifecycle(t *testing.T) {
 		t.Fatalf("roles = %+v", rec.Roles)
 	}
 	// Union of both roles, canonical order, no duplicates.
-	if len(rec.Permissions) != 7 || rec.Permissions[0] != domain.PermProjectView {
+	if len(rec.Permissions) != 8 || rec.Permissions[0] != domain.PermProjectView {
 		t.Fatalf("perms = %v", rec.Permissions)
 	}
 
@@ -241,7 +241,7 @@ func TestUserLifecycle(t *testing.T) {
 
 	mkUser(t, users, "carol", worker.ID)
 	list, err := users.List(bg)
-	if err != nil || len(list) != 2 || list[0].Login != "bob" || len(list[0].Roles) != 2 || len(list[1].Permissions) != 6 {
+	if err != nil || len(list) != 2 || list[0].Login != "bob" || len(list[0].Roles) != 2 || len(list[1].Permissions) != 7 {
 		t.Fatalf("list = %+v %v", list, err)
 	}
 }
