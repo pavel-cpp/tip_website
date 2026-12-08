@@ -469,7 +469,7 @@ export interface paths {
         };
         /**
          * Project statistics
-         * @description How many tickets are filled (have a name or a phone), who filled them, and the results of the last 30 days. A day is recorded once, at 22:00 Moscow time.
+         * @description How many tickets are filled (have a name or a phone), who filled them, and the results of the last 30 days. A day is recorded once, at 22:00 Moscow time; the running day is returned separately.
          */
         get: operations["getProjectStats"];
         put?: never;
@@ -1231,6 +1231,10 @@ export interface components {
             total: number;
             filled: number;
             days: components["schemas"]["DayStat"][];
+            /** @description The day still running, counted live; it is recorded at 22:00 Moscow time. */
+            current: components["schemas"]["DayStat"];
+            /** @description Sum of the recorded days older than `days`. */
+            earlier: number;
             users: components["schemas"]["UserStat"][];
         };
         DayStat: {

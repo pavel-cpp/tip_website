@@ -25,6 +25,8 @@ test('statistics show how many tickets are filled and by whom', async ({ admin, 
   const dialog = page.getByRole('dialog', { name: 'Статистика' })
   await expect(dialog.getByRole('img', { name: 'Заполнено 2 из 4' })).toBeVisible()
   await expect(dialog.getByText('50 %').or(dialog.getByText('50%'))).toBeVisible()
+  // Nothing is recorded yet: the running day alone already adds up to the filled number.
+  await expect(dialog.locator('.stats-col[data-open] b')).toHaveText('2')
   await expect(dialog.locator('.stats-users li')).toHaveCount(1)
   await expect(dialog.locator('.stats-users li b')).toHaveText('2')
 })

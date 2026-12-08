@@ -42,7 +42,7 @@ export default function StatsDialog({ projectId, open, onClose }: Props) {
         {stats.data ? (
           <>
             <Gauge filled={stats.data.filled} total={stats.data.total} />
-            <Days days={stats.data.days} />
+            <Days stats={stats.data} />
             <Users users={stats.data.users} />
           </>
         ) : stats.isError ? (
@@ -87,8 +87,11 @@ function Gauge({ filled, total }: { filled: number; total: number }) {
 const FEW_DAYS = 7
 const BAR_MAX_PX = 80
 
-function Days({ days }: { days: ProjectStats['days'] }) {
+function Days({ stats }: { stats: ProjectStats }) {
   const { t, formatNumber, formatDate } = useI18n()
+  // The running day is the last column, so the columns add up to the number of filled tickets.
+  const { current, earlier } = stats
+  const days = stats.days.length > 0 || current.filled > 0 ? [...stats.days, current] : []
   const [hovered, setHovered] = useState<number | null>(null)
   const max = Math.max(1, ...days.map((d) => d.filled))
   const few = days.length <= FEW_DAYS
@@ -119,6 +122,7 @@ function Days({ days }: { days: ProjectStats['days'] }) {
                 key={d.day}
                 className="stats-col"
                 data-active={few || d === shown || undefined}
+                data-open={d === current || undefined}
                 onPointerEnter={() => setHovered(i)}
                 onPointerDown={() => setHovered(i)}
               >
@@ -149,7 +153,10 @@ function Days({ days }: { days: ProjectStats['days'] }) {
       ) : (
         <p className="muted">{t('stats.days.empty')}</p>
       )}
-      <p className="stats-note muted">{t('stats.days.note')}</p>
+      <p className="stats-note muted">
+        {t('stats.days.note')}
+        {earlier > 0 && ` · ${t('stats.days.earlier', { count: formatNumber(earlier) })}`}
+      </p>
     </section>
   )
 }

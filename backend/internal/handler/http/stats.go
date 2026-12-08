@@ -34,9 +34,10 @@ func (h *StatsHandler) GetProjectStats(w http.ResponseWriter, r *http.Request, i
 		return
 	}
 	out := gen.ProjectStats{
-		Total: st.Total, Filled: st.Filled,
-		Days:  make([]gen.DayStat, len(st.Days)),
-		Users: make([]gen.UserStat, len(st.Users)),
+		Total: st.Total, Filled: st.Filled, Earlier: st.Earlier,
+		Current: gen.DayStat{Day: openapi_types.Date{Time: st.Current.Day}, Filled: st.Current.Filled},
+		Days:    make([]gen.DayStat, len(st.Days)),
+		Users:   make([]gen.UserStat, len(st.Users)),
 	}
 	for i, d := range st.Days {
 		out.Days[i] = gen.DayStat{Day: openapi_types.Date{Time: d.Day}, Filled: d.Filled}

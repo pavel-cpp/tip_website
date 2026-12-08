@@ -7,6 +7,11 @@ type ProjectStats struct {
 	Total, Filled int
 	// Days are the recorded daily results, oldest first, without gaps.
 	Days []DayStat
+	// Current is the day still running (not recorded yet), counted live.
+	Current DayStat
+	// Earlier sums the recorded days older than Days, so that Earlier, Days and Current add up to Filled
+	// (as long as no row filled on a recorded day was cleared since).
+	Earlier int
 	// Users says who filled the currently filled tickets, most first.
 	Users []UserStat
 }

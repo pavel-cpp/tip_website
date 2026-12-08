@@ -94,6 +94,13 @@
 .stats-col[data-active] span {
   opacity: 1;
 }
+/* The day still running: outlined until 22:00 records it. */
+.stats-col[data-open] span {
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent);
+  border-bottom: 0;
+  opacity: 1;
+}
 .stats-col small {
   height: 20px;
   line-height: 20px;

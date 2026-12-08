@@ -50,7 +50,22 @@ func TestStatsFillTrackingAndDailyRecord(t *testing.T) {
 	if len(days) != 3 || days[0] != 1 || days[1] != 1 || days[2] != 0 {
 		t.Errorf("days = %v, want [1 1 0]", days)
 	}
-	if len(st.Users) != 1 || st.Users[0].ID != user || st.Users[0].Filled != 2 {
+	// Filled after the last recorded day: counted live as the running day.
+	exec(`UPDATE participants SET name = 'd', updated_at = '2026-03-13T10:00:00Z' WHERE project_id = $1 AND number = 3`, project)
+	if st, err = r.Stats(ctx, project, last); err != nil {
+		t.Fatal(err)
+	}
+	if st.Current.Filled != 1 || st.Earlier != 0 || st.Filled != 3 {
+		t.Errorf("current, earlier, filled = %d, %d, %d, want 1, 0, 3", st.Current.Filled, st.Earlier, st.Filled)
+	}
+	// A month later the same records are older than the window.
+	if st, err = r.Stats(ctx, project, last.AddDate(0, 1, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if st.Earlier != 2 {
+		t.Errorf("earlier = %d, want 2", st.Earlier)
+	}
+	if len(st.Users) != 1 || st.Users[0].ID != user || st.Users[0].Filled != 3 {
 		t.Errorf("users = %+v", st.Users)
 	}
 }

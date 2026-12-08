@@ -820,10 +820,15 @@ type ProjectResponse struct {
 
 // ProjectStats defines model for ProjectStats.
 type ProjectStats struct {
-	Days   []DayStat  `json:"days"`
-	Filled int        `json:"filled"`
-	Total  int        `json:"total"`
-	Users  []UserStat `json:"users"`
+	// Current The day still running, counted live; it is recorded at 22:00 Moscow time.
+	Current DayStat   `json:"current"`
+	Days    []DayStat `json:"days"`
+
+	// Earlier Sum of the recorded days older than `days`.
+	Earlier int        `json:"earlier"`
+	Filled  int        `json:"filled"`
+	Total   int        `json:"total"`
+	Users   []UserStat `json:"users"`
 }
 
 // ProjectStatus defines model for ProjectStatus.

@@ -34,7 +34,7 @@ func (r *StatsRepo) RecordDays(ctx context.Context, lastDay time.Time) error {
 	return nil
 }
 
-// Stats returns the totals, the last recorded days (empty days as zeros) and the per-user counts.
+// Stats returns the totals, the last recorded days (empty days as zeros), the running day and the per-user counts.
 func (r *StatsRepo) Stats(ctx context.Context, projectID string, lastDay time.Time) (domain.ProjectStats, error) {
 	q := Querier(ctx, r.db)
 	st := domain.ProjectStats{Days: []domain.DayStat{}, Users: []domain.UserStat{}}
@@ -43,6 +43,17 @@ func (r *StatsRepo) Stats(ctx context.Context, projectID string, lastDay time.Ti
 		projectID).Scan(&st.Total, &st.Filled)
 	if err != nil {
 		return st, fmt.Errorf("count tickets: %w", err)
+	}
+
+	st.Current.Day = lastDay.AddDate(0, 0, 1)
+	err = q.QueryRowContext(ctx, `
+		SELECT
+			(SELECT count(*) FROM participants WHERE project_id = $1 AND filled_at IS NOT NULL
+				AND (filled_at AT TIME ZONE 'Europe/Moscow' + interval '2 hours')::date > $2::date),
+			(SELECT COALESCE(sum(filled), 0) FROM project_daily_stats WHERE project_id = $1 AND day < $2::date - $3::int)`,
+		projectID, lastDay.Format(time.DateOnly), statsDays-1).Scan(&st.Current.Filled, &st.Earlier)
+	if err != nil {
+		return st, fmt.Errorf("count the running day: %w", err)
 	}
 
 	days, err := q.QueryContext(ctx, `
