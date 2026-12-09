@@ -1033,7 +1033,7 @@ paths:
       summary: Project statistics
       description: >-
         How many tickets are filled (have a name or a phone), who filled them, and the results of the last 30 days.
-        A day is recorded once, at 22:00 Moscow time; the running day is returned separately.
+        A day is recorded once, at 17:00 Moscow time; the running day is returned separately.
       x-required-permissions: [project.stats]
       parameters:
         - $ref: "#/components/parameters/ProjectId"
@@ -2742,7 +2742,7 @@ components:
           items:
             $ref: "#/components/schemas/DayStat"
         current:
-          description: The day still running, counted live; it is recorded at 22:00 Moscow time.
+          description: The day still running, counted live; it is recorded at 17:00 Moscow time.
           $ref: "#/components/schemas/DayStat"
         earlier:
           description: Sum of the recorded days older than `days`.

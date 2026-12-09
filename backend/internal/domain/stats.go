@@ -28,11 +28,11 @@ type UserStat struct {
 	Filled                            int
 }
 
-// A statistics day ends at 22:00 Moscow time (a fixed UTC+3, so no time zone database is needed), and
+// A statistics day ends at 17:00 Moscow time (a fixed UTC+3, so no time zone database is needed), and
 // whatever is filled later counts for the next day.
 var statsZone = time.FixedZone("MSK", 3*60*60)
 
-const statsCutHour = 22
+const statsCutHour = 17
 
 // StatsClosedDay returns the date of the latest statistics day that has ended by now.
 func StatsClosedDay(now time.Time) time.Time {
@@ -40,7 +40,7 @@ func StatsClosedDay(now time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day()-1, 0, 0, 0, 0, time.UTC)
 }
 
-// NextStatsCut returns the first 22:00 Moscow time after now.
+// NextStatsCut returns the first 17:00 Moscow time after now.
 func NextStatsCut(now time.Time) time.Time {
 	t := now.In(statsZone)
 	cut := time.Date(t.Year(), t.Month(), t.Day(), statsCutHour, 0, 0, 0, statsZone)

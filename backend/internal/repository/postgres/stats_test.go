@@ -23,9 +23,9 @@ func TestStatsFillTrackingAndDailyRecord(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// 21:00 and 23:00 Moscow time on March 10th: the second one belongs to the 11th.
+	// 16:59:59 and 17:00 Moscow time on March 10th: the second one belongs to the 11th.
 	exec(`INSERT INTO participants (project_id, number, name, updated_by, updated_at) VALUES
-		($1, 1, 'a', $2, '2026-03-10T18:00:00Z'), ($1, 2, 'b', $2, '2026-03-10T20:00:00Z'), ($1, 3, '', $2, now()), ($1, 4, 'c', $2, '2026-03-10T10:00:00Z')`,
+		($1, 1, 'a', $2, '2026-03-10T13:59:59Z'), ($1, 2, 'b', $2, '2026-03-10T14:00:00Z'), ($1, 3, '', $2, now()), ($1, 4, 'c', $2, '2026-03-10T10:00:00Z')`,
 		project, user)
 	exec(`UPDATE participants SET name = '' WHERE project_id = $1 AND number = 4`, project)
 

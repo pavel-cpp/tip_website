@@ -17,15 +17,15 @@ type StatsRepo struct{ db DBTX }
 // NewStatsRepo returns a repository over the pool.
 func NewStatsRepo(db DBTX) *StatsRepo { return &StatsRepo{db: db} }
 
-// RecordDays counts the filled rows of every ended day without a record. Shifting Moscow time by two hours
-// turns the 22:00 cut into a plain date boundary (domain.StatsClosedDay).
+// RecordDays counts the filled rows of every ended day without a record. Shifting Moscow time by seven hours
+// turns the 17:00 cut into a plain date boundary (domain.StatsClosedDay).
 func (r *StatsRepo) RecordDays(ctx context.Context, lastDay time.Time) error {
 	_, err := Querier(ctx, r.db).ExecContext(ctx, `
 		INSERT INTO project_daily_stats (project_id, day, filled)
-		SELECT project_id, (filled_at AT TIME ZONE 'Europe/Moscow' + interval '2 hours')::date AS d, count(*)
+		SELECT project_id, (filled_at AT TIME ZONE 'Europe/Moscow' + interval '7 hours')::date AS d, count(*)
 		FROM participants
 		WHERE filled_at IS NOT NULL
-		  AND (filled_at AT TIME ZONE 'Europe/Moscow' + interval '2 hours')::date <= $1::date
+		  AND (filled_at AT TIME ZONE 'Europe/Moscow' + interval '7 hours')::date <= $1::date
 		GROUP BY project_id, d
 		ON CONFLICT (project_id, day) DO NOTHING`, lastDay.Format(time.DateOnly))
 	if err != nil {
@@ -49,7 +49,7 @@ func (r *StatsRepo) Stats(ctx context.Context, projectID string, lastDay time.Ti
 	err = q.QueryRowContext(ctx, `
 		SELECT
 			(SELECT count(*) FROM participants WHERE project_id = $1 AND filled_at IS NOT NULL
-				AND (filled_at AT TIME ZONE 'Europe/Moscow' + interval '2 hours')::date > $2::date),
+				AND (filled_at AT TIME ZONE 'Europe/Moscow' + interval '7 hours')::date > $2::date),
 			(SELECT COALESCE(sum(filled), 0) FROM project_daily_stats WHERE project_id = $1 AND day < $2::date - $3::int)`,
 		projectID, lastDay.Format(time.DateOnly), statsDays-1).Scan(&st.Current.Filled, &st.Earlier)
 	if err != nil {

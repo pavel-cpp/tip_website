@@ -358,7 +358,7 @@ func (a *app) Close() {
 	}
 }
 
-// recordStatsDaily writes the daily statistics at 22:00 Moscow time, and on start whatever was missed while
+// recordStatsDaily writes the daily statistics at 17:00 Moscow time, and on start whatever was missed while
 // the process was down. A failure is retried in a few minutes.
 func (a *app) recordStatsDaily(ctx context.Context) {
 	for {

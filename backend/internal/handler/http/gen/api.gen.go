@@ -820,7 +820,7 @@ type ProjectResponse struct {
 
 // ProjectStats defines model for ProjectStats.
 type ProjectStats struct {
-	// Current The day still running, counted live; it is recorded at 22:00 Moscow time.
+	// Current The day still running, counted live; it is recorded at 17:00 Moscow time.
 	Current DayStat   `json:"current"`
 	Days    []DayStat `json:"days"`
 

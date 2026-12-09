@@ -3,7 +3,7 @@ export const statsUz = {
   'stats.filledOf': '{total} tadan {filled} tasi toʻldirilgan',
   'stats.days': 'Kunlar boʻyicha toʻldirilgan',
   'stats.days.empty': 'Oʻtgan kunlar boʻyicha hozircha maʼlumot yoʻq',
-  'stats.days.note': 'Kun 22:00 da (Moskva vaqti) yopiladi, punktirli ustun hali davom etmoqda',
+  'stats.days.note': 'Kun 17:00 da (Moskva vaqti) yopiladi, punktirli ustun hali davom etmoqda',
   'stats.days.earlier': 'Avvalroq: {count}',
   'stats.users': 'Kim qancha toʻldirgan',
   'stats.users.empty': 'Hali bitta ham chipta toʻldirilmagan',
